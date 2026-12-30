@@ -1,0 +1,21 @@
+# Python artifacts
+*.py[cod]
+__pycache__/
+
+# Virtual environments
+/backend/env/
+venv/
+.venv/
+
+# Environment files
+.env
+**/.env
+
+# Runtime uploads
+/backend/uploads/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

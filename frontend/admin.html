@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediBot Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#040c18;--surface:#071424;--card:#0c1d33;--border:#162840;
+  --teal:#00d4b4;--blue:#0088ff;--cyan:#00e5ff;
+  --red:#ff4d6d;--green:#00e676;--amber:#ffd166;--purple:#b48eff;
+  --text:#ddeeff;--muted:#5a7fa0;
+  --radius:14px;--shadow:0 8px 32px rgba(0,0,0,.5);
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+
+/* Animated mesh bg */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 800px 600px at 10% 20%,rgba(0,212,180,.06) 0%,transparent 70%),
+    radial-gradient(ellipse 600px 500px at 90% 80%,rgba(0,136,255,.06) 0%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* ── Layout ─────────────────────────────────────── */
+.layout{position:relative;z-index:1;display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+
+/* ── Sidebar ─────────────────────────────────────── */
+nav{
+  background:var(--surface);border-right:1px solid var(--border);
+  padding:28px 16px;display:flex;flex-direction:column;gap:6px;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.nav-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 20px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--blue));display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.brand-text .bn{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;background:linear-gradient(90deg,var(--teal),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand-text .bs{font-size:10px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+
+.nav-label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:12px 12px 4px;margin-top:6px}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;
+  cursor:pointer;transition:all .2s;font-size:13.5px;color:var(--muted);
+  border:1px solid transparent;
+}
+.nav-item:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.nav-item.active{background:rgba(0,212,180,.1);color:var(--teal);border-color:rgba(0,212,180,.2)}
+.nav-item .ico{font-size:16px;width:20px;text-align:center}
+
+.nav-footer{margin-top:auto;padding-top:16px;border-top:1px solid var(--border)}
+.back-btn{
+  display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);
+  cursor:pointer;padding:8px 12px;border-radius:8px;transition:all .2s;
+}
+.back-btn:hover{color:var(--teal);background:rgba(0,212,180,.05)}
+
+/* ── Main ────────────────────────────────────────── */
+.main{padding:32px;display:flex;flex-direction:column;gap:28px;overflow-y:auto}
+
+/* ── Login overlay ───────────────────────────────── */
+#loginOverlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(4,12,24,.95);
+  backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;
+}
+.login-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:40px;width:380px;
+  box-shadow:0 24px 64px rgba(0,0,0,.6);
+  display:flex;flex-direction:column;gap:20px;
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.login-icon{font-size:48px;text-align:center}
+.login-card h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;text-align:center}
+.login-card p{font-size:13px;color:var(--muted);text-align:center}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.3px}
+.field input{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:12px 16px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;
+  transition:border-color .2s;
+}
+.field input:focus{border-color:var(--teal)}
+.login-btn{
+  background:linear-gradient(135deg,var(--teal),var(--blue));
+  border:none;border-radius:12px;padding:14px;
+  color:#fff;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 0 20px rgba(0,212,180,.25);
+}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 0 32px rgba(0,212,180,.35)}
+
+/* ── Section heading ─────────────────────────────── */
+.section-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.section-head h1{font-family:'Syne',sans-serif;font-size:24px;font-weight:800}
+.section-head p{font-size:13px;color:var(--muted);margin-top:3px}
+.btn{
+  padding:10px 20px;border-radius:10px;border:none;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px;
+}
+.btn-primary{background:linear-gradient(135deg,var(--teal),var(--blue));color:#fff;box-shadow:0 0 16px rgba(0,212,180,.2)}
+.btn-primary:hover{box-shadow:0 0 24px rgba(0,212,180,.35);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal)}
+.btn-danger{background:rgba(255,77,109,.1);color:var(--red);border:1px solid rgba(255,77,109,.3)}
+.btn-danger:hover{background:rgba(255,77,109,.2)}
+
+/* ── Stat cards ──────────────────────────────────── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;
+  display:flex;flex-direction:column;gap:8px;
+  transition:border-color .2s;position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--teal),var(--blue));
+}
+.stat-card:hover{border-color:rgba(0,212,180,.3)}
+.stat-icon{font-size:28px}
+.stat-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;
+  background:linear-gradient(90deg,var(--teal),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:12px;color:var(--muted)}
+
+/* ── Card ────────────────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.card-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-head h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+.card-body{padding:22px}
+
+/* Upload zone */
+.upload-zone{
+  border:2px dashed var(--border);border-radius:12px;
+  padding:40px 24px;text-align:center;cursor:pointer;
+  transition:all .3s;position:relative;
+}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--teal);background:rgba(0,212,180,.04)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-zone .uz-icon{font-size:40px;margin-bottom:12px}
+.upload-zone p{color:var(--muted);font-size:14px}
+.upload-zone strong{color:var(--teal)}
+
+.upload-form{display:grid;gap:16px;margin-top:16px}
+.upload-form input[type=text]{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:11px 16px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:13.5px;outline:none;
+  transition:border-color .2s;width:100%;
+}
+.upload-form input:focus{border-color:var(--teal)}
+
+/* Progress */
+.progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:12px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:3px;width:0%;transition:width .4s}
+
+/* Table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:11px 16px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+td{padding:12px 16px;border-bottom:1px solid rgba(22,40,64,.6);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:500}
+.badge-green{background:rgba(0,230,118,.1);color:var(--green);border:1px solid rgba(0,230,118,.3)}
+.badge-blue{background:rgba(0,136,255,.1);color:var(--blue);border:1px solid rgba(0,136,255,.3)}
+.badge-amber{background:rgba(255,209,102,.1);color:var(--amber);border:1px solid rgba(255,209,102,.3)}
+.fname{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cyan);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Session viewer */
+.session-list{display:flex;flex-direction:column;gap:8px}
+.session-item{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:14px 16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:all .2s;
+}
+.session-item:hover{border-color:rgba(0,212,180,.3);background:rgba(0,212,180,.04)}
+.session-msg{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:3px}
+
+.chat-thread{display:flex;flex-direction:column;gap:12px;margin-top:16px;max-height:400px;overflow-y:auto;padding-right:4px}
+.chat-thread::-webkit-scrollbar{width:3px}
+.chat-thread::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.thread-msg{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.thread-role{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.role-user{color:var(--blue)}
+.role-bot{color:var(--teal)}
+.thread-text{font-size:13px;line-height:1.6;color:var(--text)}
+.thread-time{font-size:10px;color:var(--muted);margin-top:5px;font-family:'JetBrains Mono',monospace}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px}
+.tab{flex:1;padding:9px;border-radius:9px;border:none;background:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);transition:all .2s;text-align:center}
+.tab.active{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* Empty state */
+.empty{text-align:center;padding:40px;color:var(--muted)}
+.empty .ei{font-size:40px;margin-bottom:12px}
+.empty p{font-size:14px}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:12px 18px;font-size:13px;
+  box-shadow:var(--shadow);opacity:0;transform:translateY(20px);
+  transition:all .3s;pointer-events:none;display:flex;align-items:center;gap:8px;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{border-color:var(--teal);color:var(--teal)}
+.toast.error{border-color:var(--red);color:var(--red)}
+.toast.info{border-color:var(--blue);color:var(--blue)}
+
+/* Page sections */
+.page{display:none}
+.page.active{display:flex;flex-direction:column;gap:24px}
+
+@media(max-width:768px){
+  .layout{grid-template-columns:1fr}
+  nav{display:none}
+  .main{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ── Login Overlay ───────────────────────────────────────────── -->
+<div id="loginOverlay">
+  <div class="login-card">
+    <div class="login-icon">🔐</div>
+    <h2>Admin Access</h2>
+    <p>Enter your admin credentials to access the MediBot control panel</p>
+    <div class="field">
+      <label>ADMIN KEY</label>
+      <input type="password" id="loginKey" placeholder="Enter admin key…" onkeydown="if(event.key==='Enter')login()"/>
+    </div>
+    <button class="login-btn" onclick="login()">Access Panel →</button>
+  </div>
+</div>
+
+<div class="layout" id="appLayout" style="display:none">
+  <!-- ── Sidebar nav ────────────────────────────────────────────── -->
+  <nav>
+    <div class="nav-brand">
+      <div class="brand-icon">🩺</div>
+      <div class="brand-text">
+        <div class="bn">MediBot</div>
+        <div class="bs">Admin Panel</div>
+      </div>
+    </div>
+
+    <div class="nav-label">Dashboard</div>
+    <div class="nav-item active" onclick="showPage('overview')"><span class="ico">📊</span>Overview</div>
+    <div class="nav-item" onclick="showPage('documents')"><span class="ico">📁</span>Documents</div>
+    <div class="nav-item" onclick="showPage('sessions')"><span class="ico">💬</span>Chat Sessions</div>
+    <div class="nav-item" onclick="showPage('upload')"><span class="ico">📤</span>Upload Docs</div>
+
+    <div class="nav-footer">
+      <div class="back-btn" onclick="window.location.href='index.html'">
+        ← Back to MediBot
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Main ─────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Overview Page -->
+    <div class="page active" id="page-overview">
+      <div class="section-head">
+        <div>
+          <h1>Dashboard Overview</h1>
+          <p>Real-time statistics and system health</p>
+        </div>
+        <button class="btn btn-outline" onclick="loadStats()">🔄 Refresh</button>
+      </div>
+
+      <div class="stat-grid" id="statGrid">
+        <div class="stat-card"><div class="stat-icon">📄</div><div class="stat-val" id="s-docs">—</div><div class="stat-label">Total Documents</div></div>
+        <div class="stat-card"><div class="stat-icon">🧩</div><div class="stat-val" id="s-chunks">—</div><div class="stat-label">Vector Chunks</div></div>
+        <div class="stat-card"><div class="stat-icon">💾</div><div class="stat-val" id="s-size">—</div><div class="stat-label">Index Size (MB)</div></div>
+        <div class="stat-card"><div class="stat-icon">💬</div><div class="stat-val" id="s-sessions">—</div><div class="stat-label">Active Sessions</div></div>
+        <div class="stat-card"><div class="stat-icon">📨</div><div class="stat-val" id="s-msgs">—</div><div class="stat-label">Total Messages</div></div>
+        <div class="stat-card"><div class="stat-icon">🤖</div><div class="stat-val" id="s-faiss">—</div><div class="stat-label">FAISS Index</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>⚙️ System Information</h3></div>
+        <div class="card-body">
+          <table>
+            <tr><td style="color:var(--muted);width:180px">LLM Model</td><td id="si-model">llama3-70b-8192 (Groq)</td></tr>
+            <tr><td style="color:var(--muted)">Embedding Model</td><td>sentence-transformers/all-MiniLM-L6-v2</td></tr>
+            <tr><td style="color:var(--muted)">Vector Store</td><td>FAISS (CPU) + LlamaIndex</td></tr>
+            <tr><td style="color:var(--muted)">AI Framework</td><td>Groq API + LangChain</td></tr>
+            <tr><td style="color:var(--muted)">Supported Languages</td><td>English, Tamil, Kannada, Telugu, Malayalam</td></tr>
+            <tr><td style="color:var(--muted)">Backend</td><td>FastAPI (Python)</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documents Page -->
+    <div class="page" id="page-documents">
+      <div class="section-head">
+        <div><h1>Document Storage</h1><p>Medical documents stored for admin reference</p></div>
+        <button class="btn btn-primary" onclick="showPage('upload')">+ Upload Document</button>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>📚 Indexed Documents</h3>
+          <button class="btn btn-outline" onclick="loadDocuments()" style="padding:7px 14px;font-size:12px">🔄 Refresh</button>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap">
+            <table id="docsTable">
+              <thead>
+                <tr>
+                  <th>Filename</th><th>Description</th><th>Chunks</th>
+                  <th>Size</th><th>Uploaded</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="docsBody"><tr><td colspan="6" style="text-align:center;padding:32px;color:var(--muted)">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sessions Page -->
+    <div class="page" id="page-sessions">
+      <div class="section-head">
+        <div><h1>Chat Sessions</h1><p>Active and recent patient conversations</p></div>
+        <button class="btn btn-outline" onclick="loadSessions()">🔄 Refresh</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="card">
+          <div class="card-head"><h3>💬 Sessions</h3></div>
+          <div class="card-body">
+            <div class="session-list" id="sessionList">
+              <div class="empty"><div class="ei">💬</div><p>No active sessions</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>🗨️ Conversation Thread</h3></div>
+          <div class="card-body">
+            <div id="threadEmpty" class="empty"><div class="ei">👆</div><p>Select a session to view conversation</p></div>
+            <div class="chat-thread" id="chatThread" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload Page -->
+    <div class="page" id="page-upload">
+      <div class="section-head">
+        <div><h1>Upload Documents</h1><p>Add medical documents for admin storage</p></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start">
+        <div class="card">
+          <div class="card-head"><h3>📤 Upload New Document</h3></div>
+          <div class="card-body">
+            <div class="upload-zone" id="uploadZone"
+                ondragover="event.preventDefault();this.classList.add('drag')"
+                ondragleave="this.classList.remove('drag')"
+                ondrop="handleDrop(event)">
+              <input type="file" id="fileInput" accept=".pdf,.txt,.doc,.docx" onchange="onFileSelect(event)"/>
+              <div class="uz-icon">📂</div>
+              <p><strong>Click or drag & drop</strong> your medical document</p>
+              <p style="font-size:12px;margin-top:6px">Supported: PDF, TXT, DOC, DOCX</p>
+            </div>
+
+            <div class="upload-form">
+              <div id="selectedFile" style="display:none;padding:10px 14px;background:rgba(0,212,180,.08);border:1px solid rgba(0,212,180,.2);border-radius:10px;font-size:13px;color:var(--teal)"></div>
+              <input type="text" id="docDesc" placeholder="Document description (optional)"/>
+              <button class="btn btn-primary" onclick="uploadDocument()" id="uploadBtn" style="width:100%;justify-content:center;padding:13px">
+                📤 Upload & Index Document
+              </button>
+              <div class="progress-bar" id="progressBar" style="display:none">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <div id="uploadStatus" style="font-size:13px;color:var(--muted);text-align:center;min-height:20px"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>📋 Upload Guidelines</h3></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div style="padding:14px;background:rgba(0,212,180,.05);border:1px solid rgba(0,212,180,.15);border-radius:10px">
+                <div style="font-size:12px;font-weight:600;color:var(--teal);margin-bottom:8px">✅ Recommended Formats</div>
+                <div style="font-size:13px;color:var(--muted);line-height:1.7">
+                  • <strong style="color:var(--text)">PDF</strong> — Medical textbooks, research papers<br>
+                  • <strong style="color:var(--text)">TXT</strong> — Plain text medical guidelines<br>
+                  • <strong style="color:var(--text)">DOCX</strong> — Clinical protocols, case studies
+                </div>
+              </div>
+              <div style="padding:14px;background:rgba(255,209,102,.05);border:1px solid rgba(255,209,102,.15);border-radius:10px">
+                <div style="font-size:12px;font-weight:600;color:var(--amber);margin-bottom:8px">⚡ Processing Pipeline</div>
+                <div style="font-size:13px;color:var(--muted);line-height:1.7">
+                  1. Document loaded via LangChain<br>
+                  2. Text chunked (800 chars, 100 overlap)<br>
+                  3. Embedded → HuggingFace MiniLM<br>
+                  4. Indexed in FAISS vector store<br>
+                  5. Also indexed in LlamaIndex
+                </div>
+              </div>
+              <div style="padding:14px;background:rgba(180,142,255,.05);border:1px solid rgba(180,142,255,.15);border-radius:10px">
+                <div style="font-size:12px;font-weight:600;color:var(--purple);margin-bottom:8px">💡 Tips</div>
+                <div style="font-size:13px;color:var(--muted);line-height:1.7">
+                  • Use clear, structured medical text<br>
+                  • Add descriptive document names<br>
+                  • Larger files take longer to process<br>
+                  • Queries use all indexed documents
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:8000';
+let adminKey = '';
+let selectedFile = null;
+
+// ── Login ────────────────────────────────────────────────────────
+async function login() {
+  const key = document.getElementById('loginKey').value.trim();
+  if (!key) { showToast('Enter admin key', 'error'); return; }
+  try {
+    const r = await fetch(`${API}/admin/stats?admin_key=${encodeURIComponent(key)}`);
+    if (!r.ok) { showToast('Invalid admin key', 'error'); return; }
+    adminKey = key;
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('appLayout').style.display = 'grid';
+    loadStats(); loadDocuments(); loadSessions();
+    showToast('Welcome to Admin Panel', 'success');
+  } catch {
+    showToast('Cannot reach backend server', 'error');
+  }
+}
+document.getElementById('loginKey').addEventListener('keydown', e => { if(e.key==='Enter') login(); });
+
+// ── Page navigation ──────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.toLowerCase().includes(name.slice(0,4))) n.classList.add('active');
+  });
+}
+
+// ── Stats ────────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const r = await fetch(`${API}/admin/stats?admin_key=${encodeURIComponent(adminKey)}`);
+    const d = await r.json();
+    document.getElementById('s-docs').textContent     = d.total_documents;
+    document.getElementById('s-chunks').textContent   = d.total_chunks;
+    document.getElementById('s-size').textContent     = d.total_size_mb + ' MB';
+    document.getElementById('s-sessions').textContent = d.active_sessions;
+    document.getElementById('s-msgs').textContent     = d.total_messages;
+    document.getElementById('s-faiss').textContent    = d.faiss_index_ready ? '✅ Ready' : '❌ None';
+    document.getElementById('si-model').textContent   = d.groq_model + ' (Groq)';
+  } catch { showToast('Failed to load stats', 'error'); }
+}
+
+// ── Documents ────────────────────────────────────────────────────
+async function loadDocuments() {
+  try {
+    const r = await fetch(`${API}/admin/documents?admin_key=${encodeURIComponent(adminKey)}`);
+    const d = await r.json();
+    const tbody = document.getElementById('docsBody');
+    if (!d.documents.length) {
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty" style="padding:40px"><div class="ei">📭</div><p>No documents uploaded yet. Upload medical documents for admin reference.</p></div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = d.documents.map(doc => `
+      <tr>
+        <td><div class="fname">${doc.filename}</div></td>
+        <td style="color:var(--muted);font-size:12px;max-width:160px">${doc.description || '—'}</td>
+        <td><span class="badge badge-blue">🧩 ${doc.chunks}</span></td>
+        <td style="font-size:12px;color:var(--muted)">${formatSize(doc.size_bytes)}</td>
+        <td style="font-size:12px;color:var(--muted)">${formatDate(doc.uploaded_at)}</td>
+        <td>
+          <button class="btn btn-danger" style="padding:6px 12px;font-size:12px"
+            onclick="deleteDoc('${doc.id}','${escHtml(doc.filename)}')">🗑️ Delete</button>
+        </td>
+      </tr>`).join('');
+  } catch { showToast('Failed to load documents', 'error'); }
+}
+
+async function deleteDoc(id, name) {
+  if (!confirm(`Delete "${name}" from the knowledge base? The FAISS index will be rebuilt.`)) return;
+  try {
+    const r = await fetch(`${API}/admin/document`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ doc_id: id, admin_key: adminKey }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail);
+    showToast('Document deleted & index rebuilt', 'success');
+    loadDocuments(); loadStats();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+
+// ── Sessions ─────────────────────────────────────────────────────
+async function loadSessions() {
+  try {
+    const r = await fetch(`${API}/admin/sessions?admin_key=${encodeURIComponent(adminKey)}`);
+    const d = await r.json();
+    const list = document.getElementById('sessionList');
+    if (!d.sessions.length) {
+      list.innerHTML = `<div class="empty"><div class="ei">💬</div><p>No active sessions yet</p></div>`;
+      return;
+    }
+    list.innerHTML = d.sessions.map(s => `
+      <div class="session-item" onclick="viewSession('${s.session_id}')">
+        <div>
+          <div style="font-size:13px;font-weight:500">${s.session_id.slice(0,8)}…</div>
+          <div class="session-msg">${s.message_count} messages · ${s.last_active ? formatDate(s.last_active) : 'n/a'}</div>
+        </div>
+        <span class="badge badge-green">Active</span>
+      </div>`).join('');
+  } catch { showToast('Failed to load sessions', 'error'); }
+}
+
+async function viewSession(id) {
+  try {
+    const r = await fetch(`${API}/admin/session/${id}?admin_key=${encodeURIComponent(adminKey)}`);
+    const d = await r.json();
+    document.getElementById('threadEmpty').style.display = 'none';
+    const thread = document.getElementById('chatThread');
+    thread.style.display = 'flex';
+    thread.innerHTML = d.messages.map(m => `
+      <div class="thread-msg">
+        <div class="thread-role ${m.user === m.user ? 'role-user' : 'role-bot'}">
+          <span class="thread-role role-user">User</span>
+        </div>
+        <div class="thread-text">${escHtml(m.user)}</div>
+        <div class="thread-time">${m.timestamp}</div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+          <div class="thread-role role-bot">MediBot</div>
+          <div class="thread-text">${escHtml(m.bot)}</div>
+        </div>
+      </div>`).join('');
+    thread.scrollTop = thread.scrollHeight;
+  } catch { showToast('Failed to load session', 'error'); }
+}
+
+// ── Upload ───────────────────────────────────────────────────────
+function onFileSelect(e) {
+  selectedFile = e.target.files[0];
+  showSelectedFile();
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag');
+  selectedFile = e.dataTransfer.files[0];
+  if (selectedFile) { document.getElementById('fileInput').files = e.dataTransfer.files; showSelectedFile(); }
+}
+
+function showSelectedFile() {
+  if (!selectedFile) return;
+  const sf = document.getElementById('selectedFile');
+  sf.style.display = 'block';
+  sf.textContent = `📄 ${selectedFile.name} (${formatSize(selectedFile.size)})`;
+}
+
+async function uploadDocument() {
+  if (!selectedFile) { showToast('Please select a file first', 'error'); return; }
+
+  const btn  = document.getElementById('uploadBtn');
+  const prog = document.getElementById('progressBar');
+  const fill = document.getElementById('progressFill');
+  const stat = document.getElementById('uploadStatus');
+
+  btn.disabled = true; btn.textContent = '⏳ Uploading & Indexing…';
+  prog.style.display = 'block';
+  stat.textContent = 'Uploading document…';
+
+  // Animate progress
+  let p = 0;
+  const timer = setInterval(() => {
+    p = Math.min(p + Math.random() * 8, 85);
+    fill.style.width = p + '%';
+  }, 300);
+
+  const form = new FormData();
+  form.append('file', selectedFile);
+  form.append('admin_key', adminKey);
+  form.append('description', document.getElementById('docDesc').value);
+
+  try {
+    const r = await fetch(`${API}/admin/upload`, { method: 'POST', body: form });
+    const d = await r.json();
+    clearInterval(timer);
+
+    if (!r.ok) throw new Error(d.detail || 'Upload failed');
+
+    fill.style.width = '100%';
+    fill.style.background = 'linear-gradient(90deg,var(--green),var(--teal))';
+    stat.style.color = 'var(--green)';
+    stat.textContent = `✅ Indexed ${d.chunks_created} chunks from "${d.filename}"`;
+    showToast('Document uploaded & indexed!', 'success');
+    selectedFile = null;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('selectedFile').style.display = 'none';
+    document.getElementById('docDesc').value = '';
+    loadDocuments(); loadStats();
+  } catch(e) {
+    clearInterval(timer);
+    fill.style.background = 'var(--red)';
+    stat.style.color = 'var(--red)';
+    stat.textContent = '❌ ' + e.message;
+    showToast(e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📤 Upload & Index Document';
+    setTimeout(() => { prog.style.display = 'none'; fill.style.width = '0%'; fill.style.background = 'linear-gradient(90deg,var(--teal),var(--blue))'; }, 3000);
+  }
+}
+
+// ── Helpers ──────────────────────────────────────────────────────
+function formatSize(b) {
+  if (!b) return '—';
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  return (b/1048576).toFixed(2) + ' MB';
+}
+function formatDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('en-IN', { dateStyle:'short', timeStyle:'short' });
+}
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  const icons = {success:'✅',error:'❌',info:'ℹ️'};
+  t.textContent = (icons[type]||'') + ' ' + msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// Auto-refresh stats every 30s
+setInterval(() => { if(adminKey) { loadStats(); } }, 30000);
+</script>
+</body>
+</html>

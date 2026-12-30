@@ -1,0 +1,34 @@
+[
+  {
+    "id": "9494b387-7274-4c12-a4c7-1e66400a6d6f",
+    "filename": "tmp02m8xxl9.txt",
+    "description": "test doc",
+    "chunks": 1,
+    "size_bytes": 85,
+    "uploaded_at": "2026-03-16T17:52:26.598943"
+  },
+  {
+    "id": "d63dff8a-11af-45ac-8ead-52573bce4b04",
+    "filename": "The_GALE_ENCYCLOPEDIA_of_MEDICINE_SECOND.pdf",
+    "description": "",
+    "chunks": 4709,
+    "size_bytes": 12226938,
+    "uploaded_at": "2026-03-16T19:08:36.480529"
+  },
+  {
+    "id": "8363057a-ad00-48fa-b4ba-9488adf57484",
+    "filename": "dokumen.pub_the-american-medical-association-encyclopedia-of-medicine-0394565282-9780394565286.pdf",
+    "description": "",
+    "chunks": 9341,
+    "size_bytes": 80594476,
+    "uploaded_at": "2026-03-16T21:52:23.439399"
+  },
+  {
+    "id": "84d95386-cdc0-45c5-abac-a2929a9eba04",
+    "filename": "984.pdf",
+    "description": "",
+    "chunks": 2799,
+    "size_bytes": 3185365,
+    "uploaded_at": "2026-03-16T22:14:10.816943"
+  }
+]
